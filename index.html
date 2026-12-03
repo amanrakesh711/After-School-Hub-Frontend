@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">   
+<head>
+    <meta charset="UTF-8">
+    <title>After School Hub</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="app">
+        <header class="header">
+            <div class="header-area">
+                <i class="fa-solid fa-graduation-cap logo"></i>
+                <div>
+                    <h1 v-text="sitename"></h1>
+                    <p class="subheading">Discover and book enriching after-school activities across Dubai</p>
+                </div>
+            </div>
+            
+            <button v-on:click="showCheckout" v-bind:disabled="cartItemCount === 0" class="cart-button">
+                <span class="fas fa-cart-plus"></span>
+                Checkout 
+                <span class="cart-count" v-if="cartItemCount > 0">{{ cartItemCount }}</span>
+            </button>
+        </header>
+
+        <main>
+            <div v-if="showProduct">
+                
+                <div class="sort-container">
+                    <h3>Sort Lessons By:</h3>
+                    <label><input type="radio" value="subject" v-model="sortAttribute"> Subject</label>
+                    <label><input type="radio" value="location" v-model="sortAttribute"> Location</label>
+                    <label><input type="radio" value="price" v-model="sortAttribute"> Price</label>
+                    <label><input type="radio" value="space" v-model="sortAttribute"> Availability</label>
+                    
+                    <br><br>
+                    
+                    <label><input type="radio" value="asc" v-model="sortOrder"> Ascending</label>
+                    <label><input type="radio" value="desc" v-model="sortOrder"> Descending</label>
+                </div>
+
+                <div class="lessons-list">
+                    <div v-for="lesson in sortedLessons" :key="lesson.id" class="lesson-card">
+                        <div>
+                            <i v-bind:class="lesson.icon" class="lesson-icon"></i>
+                            
+                            <h2 v-text="lesson.subject"></h2>
+                            <p><strong>Instructor:</strong> {{ lesson.teacherFirstName }} {{ lesson.teacherLastName }}</p>
+                            <p><strong>Location:</strong> {{ lesson.location }}</p>
+                            <p><strong>Price:</strong> AED {{ lesson.price }}</p>
+                            <p><strong>Available Spaces:</strong> {{ lesson.space - cartCount(lesson.id) }}</p>
+
+                            <div>
+                                <span v-if="lesson.space === cartCount(lesson.id)" class="stock-availability stock-none">All Out!</span>
+                                <span v-else-if="lesson.space - cartCount(lesson.id) < 3" class="stock-availability stock-low">Only {{ lesson.space - cartCount(lesson.id) }} left!</span>
+                                <span v-else class="stock-availability stock-ok">Spaces Available</span>
+                            </div>
+
+                            <div style="margin-top: 6px;">
+                                <span v-for="n in lesson.rating"><i class="fa-solid fa-star" style="color: #f39c12; margin-right: 2px;"></i></span>
+                                <span v-for="n in 5 - lesson.rating"><i class="fa-regular fa-star" style="color: #f39c12; margin-right: 2px;"></i></span>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 15px;">
+                            <button v-on:click="addToCart(lesson)" v-if="canAddToCart(lesson)" style="width: 100%;">
+                                Add To Cart
+                            </button>
+                            <button disabled="disabled" v-else style="width: 100%;">
+                                Add To Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-else class="checkout-container">
+                <h2>Shopping Cart</h2>
+                <div v-if="cart.length > 0">
+                    <div v-for="id in cart" :key="id" class="cart-item">
+                        <p style="margin: 0;"><strong>{{ getLessonById(id).subject }}</strong> — AED {{ getLessonById(id).price }} ({{ getLessonById(id).location }})</p>
+                        <button v-on:click="removeFromCart(id)" style="background-color: #e74c3c; padding: 6px 12px; font-size: 13px;">Remove</button>
+                    </div>
+                </div>
+                <p v-else>Your cart is empty.</p>
+
+                <hr style="border: 0; border-top: 1px solid #eaeaea; margin: 25px 0;">
+
+                <h2>Checkout Form</h2>
+                <div class="form-group">
+                    <label>First Name:</label>
+                    <input v-model.trim="order.firstName" placeholder="Enter first name"/>
+                </div>
+
+                <div class="form-group">
+                    <label>Last Name:</label>
+                    <input v-model.trim="order.lastName" placeholder="Enter last name"/>
+                </div>
+
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input v-model.trim="order.email" type="email" placeholder="name@example.com"/>
+                </div>
+
+                <div class="form-group">
+                    <label>Phone:</label>
+                    <input v-model.trim="order.phone" placeholder="Numbers only"/>
+                </div>
+
+                <div class="form-group">
+                    <label>Age Category:</label>
+                    <select v-model="order.ageCategory">
+                        <option disabled value="">Select Age Group</option>
+                        <option value="10-14">10 – 14 years</option>
+                        <option value="15-17">15 – 17 years</option>
+                        <option value="18+">18 years and above</option>
+                    </select>
+                </div>
+
+                <div v-if="isMinor" class="consent-box">
+                    <h3 style="margin-top: 0; color: #d68910;">Parental / Guardian Consent Required</h3>
+                    <div class="form-group">
+                        <label>Guardian Full Name:</label>
+                        <input v-model.trim="order.guardianName" placeholder="Guardian name"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Guardian Phone:</label>
+                        <input v-model.trim="order.guardianPhone" placeholder="Guardian phone"/>
+                    </div>
+                    <div>
+                        <input type="checkbox" id="consent" v-model="order.guardianConsent">
+                        <label for="consent" style="display: inline; font-weight: normal;">I confirm that I am the parent or legal guardian and approve this enrollment.</label>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px;">Order Information Summary</h3>
+                <p><strong>First Name:</strong> {{ order.firstName }}</p>
+                <p><strong>Last Name:</strong> {{ order.lastName }}</p>
+                <p><strong>Email:</strong> {{ order.email }}</p>
+                <p><strong>Phone:</strong> {{ order.phone }}</p>
+                <p><strong>Age Category:</strong> {{ order.ageCategory }}</p>
+                <p v-if="isMinor"><strong>Guardian:</strong> {{ order.guardianName }} (Consent: {{ order.guardianConsent ? 'Approved' : 'Pending' }})</p>
+
+                <button v-on:click="submitForm" v-bind:disabled="!isFormValid" style="margin-top: 15px; padding: 12px 24px;">Place Order</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="lessons.js"></script>
+
+    <script type="text/javascript">
+        let webstore = new Vue({
+            el: '#app',
+            data: {
+                sitename: 'After School Hub',
+                showProduct: true,
+                sortAttribute: 'subject',
+                sortOrder: 'asc',
+                order: {
+                    firstName: '',
+                    lastName: '',
+                    email: '',
+                    phone: '',
+                    ageCategory: '',
+                    guardianName: '',
+                    guardianPhone: '',
+                    guardianConsent: false
+                },
+                lessons: lessons,
+                cart: []
+            },
+
+            watch: {
+                'order.firstName'(val) {
+                    this.order.firstName = val.replace(/[^a-zA-Z\s]/g, '');
+                },
+                'order.lastName'(val) {
+                    this.order.lastName = val.replace(/[^a-zA-Z\s]/g, '');
+                },
+                'order.phone'(val) {
+                    this.order.phone = val.replace(/[^0-9]/g, '');
+                },
+                'order.guardianName'(val) {
+                    this.order.guardianName = val.replace(/[^a-zA-Z\s]/g, '');
+                },
+                'order.guardianPhone'(val) {
+                    this.order.guardianPhone = val.replace(/[^0-9]/g, '');
+                }
+            },
+
+            methods: {
+                addToCart(lesson) {
+                    if (this.canAddToCart(lesson)) {
+                        this.cart.push(lesson.id);
+                    }
+                },
+                removeFromCart(id) {
+                    let index = this.cart.indexOf(id);
+                    if (index > -1) {
+                        this.cart.splice(index, 1);
+                    }
+                    if (this.cart.length === 0) {
+                        this.showProduct = true;
+                    }
+                },
+                showCheckout() {
+                    this.showProduct = !this.showProduct;
+                },
+                submitForm() {
+                    alert('Order Submitted Successfully!');
+                    this.cart = [];
+                    this.showProduct = true;
+                    this.order.firstName = '';
+                    this.order.lastName = '';
+                    this.order.email = '';
+                    this.order.phone = '';
+                    this.order.ageCategory = '';
+                    this.order.guardianName = '';
+                    this.order.guardianPhone = '';
+                    this.order.guardianConsent = false;
+                },
+                canAddToCart(lesson) {
+                    return lesson.space > this.cartCount(lesson.id);
+                },
+                cartCount(id) {
+                    let count = 0;
+                    for (let i = 0; i < this.cart.length; i++) {
+                        if (this.cart[i] === id) {
+                            count++;
+                        }
+                    }
+                    return count;
+                },
+                getLessonById(id) {
+                    return this.lessons.find(lesson => lesson.id === id);
+                }
+            },
+
+            computed: {
+                cartItemCount() {
+                    return this.cart.length;
+                },
+                isMinor() {
+                    return this.order.ageCategory === '10-14' || this.order.ageCategory === '15-17';
+                },
+                isFormValid() {
+                    let basicValid = this.order.firstName !== '' && 
+                                     this.order.lastName !== '' && 
+                                     this.order.phone !== '' &&
+                                     this.order.email !== '' &&
+                                     this.order.ageCategory !== '';
+                    
+                    if (this.isMinor) {
+                        return basicValid && 
+                               this.order.guardianName !== '' && 
+                               this.order.guardianPhone !== '' &&
+                               this.order.guardianConsent;
+                    }
+                    return basicValid;
+                },
+                sortedLessons() {
+                    let lessonsArray = this.lessons.slice(0);
+                    let attribute = this.sortAttribute;
+                    let order = this.sortOrder;
+
+                    return lessonsArray.sort((a, b) => {
+                        let aVal = a[attribute];
+                        let bVal = b[attribute];
+
+                        if (typeof aVal === 'string') {
+                            aVal = aVal.toLowerCase();
+                            bVal = bVal.toLowerCase();
+                        }
+
+                        if (aVal < bVal) return order === 'asc' ? -1 : 1;
+                        if (aVal > bVal) return order === 'asc' ? 1 : -1;
+                        return 0;
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>
