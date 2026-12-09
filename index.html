@@ -116,7 +116,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Email:</label>
+                    <label>Email (optional):</label>
                     <input v-model.trim="order.email" type="email" placeholder="name@example.com"/>
                 </div>
 
@@ -127,7 +127,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Age Category:</label>
+                    <label>Age Category (optional):</label>
                     <select v-model="order.ageCategory">
                         <option disabled value="">Select Age Group</option>
                         <option value="10-14">10 – 14 years</option>
@@ -137,7 +137,7 @@
                 </div>
 
                 <div v-if="isMinor" class="consent-box">
-                    <h3 style="margin-top: 0; color: #d68910;">Parental / Guardian Consent Required</h3>
+                    <h3 style="margin-top: 0; color: #d68910;">Parental / Guardian Details (optional)</h3>
                     <div class="form-group">
                         <label>Guardian Full Name:</label>
                         <input v-model.trim="order.guardianName" placeholder="Guardian name"/>
@@ -154,8 +154,7 @@
                 </div>
 
                 <h3 style="margin-top: 30px;">Order Information Summary</h3>
-                <p><strong>First Name:</strong> {{ order.firstName }}</p>
-                <p><strong>Last Name:</strong> {{ order.lastName }}</p>
+                <p><strong>Name:</strong> {{ fullName }}</p>
                 <p><strong>Email:</strong> {{ order.email }}</p>
                 <p><strong>Phone:</strong> {{ order.phone }}</p>
                 <p><strong>Age Category:</strong> {{ order.ageCategory }}</p>
@@ -268,19 +267,12 @@
                     return this.order.ageCategory === '10-14' || this.order.ageCategory === '15-17';
                 },
                 isFormValid() {
-                    let basicValid = this.order.firstName !== '' && 
-                                     this.order.lastName !== '' && 
-                                     this.isPhoneValid &&
-                                     this.order.email !== '' &&
-                                     this.order.ageCategory !== '';
-                    
-                    if (this.isMinor) {
-                        return basicValid && 
-                               this.order.guardianName !== '' && 
-                               this.isGuardianPhoneValid &&
-                               this.order.guardianConsent;
-                    }
-                    return basicValid;
+                    return this.order.firstName !== '' &&
+                           this.order.lastName !== '' &&
+                           this.isPhoneValid;
+                },
+                fullName() {
+                    return (this.order.firstName + ' ' + this.order.lastName).trim();
                 },
                 sortedLessons() {
                     let lessonsArray = this.lessons.slice(0);
