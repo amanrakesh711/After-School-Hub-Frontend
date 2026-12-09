@@ -245,3 +245,42 @@ input[type="text"]:focus, input[type="email"]:focus, select:focus {
     font-size: 13px;
     margin: 6px 0 0 0;
 }
+
+.cart-details {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.cart-icon {
+    font-size: 28px;
+    color: #f39c12;
+    margin-top: 4px;
+}
+
+.cart-item p {
+    margin: 2px 0;
+    font-size: 14px;
+    color: #555555;
+}
+
+.cart-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #222222;
+}
+
+.star {
+    color: #f39c12;
+    margin-right: 2px;
+}
+
+.remove-button {
+    background-color: #e74c3c;
+    color: #ffffff;
+    border: none;
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 6px;
+    cursor: pointer;
+}
