@@ -170,6 +170,7 @@
             el: '#app',
             data: {
                 sitename: 'After School Hub',
+                apiUrl: 'https://m01033627-after-school-hub.onrender.com',
                 showProduct: true,
                 sortAttribute: 'topic',
                 sortOrder: 'asc',
@@ -224,7 +225,48 @@
                     this.showProduct = !this.showProduct;
                 },
                 submitForm() {
-                    alert('Order Submitted Successfully!');
+                    let orderLessons = [];
+                    for (let i = 0; i < this.cart.length; i++) {
+                        let id = this.cart[i];
+                        let item = orderLessons.find(l => l.lessonID === id);
+                        if (item) {
+                            item.spaces++;
+                        } else {
+                            orderLessons.push({ lessonID: id, spaces: 1 });
+                        }
+                    }
+
+                    let newOrder = {
+                        name: this.fullName,
+                        phone: this.order.phone,
+                        email: this.order.email,
+                        ageCategory: this.order.ageCategory,
+                        lessons: orderLessons
+                    };
+
+                    if (this.isMinor && this.order.guardianName !== '') {
+                        newOrder.guardianName = this.order.guardianName;
+                        newOrder.guardianPhone = this.order.guardianPhone;
+                        newOrder.guardianConsent = this.order.guardianConsent;
+                    }
+
+                    fetch(this.apiUrl + '/orders', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newOrder)
+                    })
+                        .then(response => response.json())
+                        .then(json => {
+                            console.log('Order saved:', json);
+                            alert('Order Submitted Successfully!');
+                            this.resetOrder();
+                        })
+                        .catch(error => {
+                            console.log('Error saving order:', error);
+                            alert('Sorry, the order could not be saved. Please try again.');
+                        });
+                },
+                resetOrder() {
                     this.cart = [];
                     this.showProduct = true;
                     this.order.firstName = '';
@@ -297,7 +339,7 @@
 
             // load the lessons from the server when the app starts
             created: function () {
-                fetch('https://m01033627-after-school-hub.onrender.com/lessons')
+                fetch(this.apiUrl + '/lessons')
                     .then(response => response.json())
                     .then(json => {
                         this.lessons = json;
