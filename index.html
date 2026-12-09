@@ -109,6 +109,7 @@
                 <div class="form-group">
                     <label>Phone:</label>
                     <input v-model.trim="order.phone" placeholder="Numbers only"/>
+                    <p v-if="order.phone !== '' && !isPhoneValid" class="error-message">Invalid phone number</p>
                 </div>
 
                 <div class="form-group">
@@ -130,6 +131,7 @@
                     <div class="form-group">
                         <label>Guardian Phone:</label>
                         <input v-model.trim="order.guardianPhone" placeholder="Guardian phone"/>
+                        <p v-if="order.guardianPhone !== '' && !isGuardianPhoneValid" class="error-message">Invalid phone number</p>
                     </div>
                     <div>
                         <input type="checkbox" id="consent" v-model="order.guardianConsent">
@@ -244,20 +246,26 @@
                 cartItemCount() {
                     return this.cart.length;
                 },
+                isPhoneValid() {
+                    return this.order.phone.length >= 10;
+                },
+                isGuardianPhoneValid() {
+                    return this.order.guardianPhone.length >= 10;
+                },
                 isMinor() {
                     return this.order.ageCategory === '10-14' || this.order.ageCategory === '15-17';
                 },
                 isFormValid() {
                     let basicValid = this.order.firstName !== '' && 
                                      this.order.lastName !== '' && 
-                                     this.order.phone !== '' &&
+                                     this.isPhoneValid &&
                                      this.order.email !== '' &&
                                      this.order.ageCategory !== '';
                     
                     if (this.isMinor) {
                         return basicValid && 
                                this.order.guardianName !== '' && 
-                               this.order.guardianPhone !== '' &&
+                               this.isGuardianPhoneValid &&
                                this.order.guardianConsent;
                     }
                     return basicValid;
