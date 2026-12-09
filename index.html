@@ -29,6 +29,10 @@
 
         <main>
             <div v-if="showProduct">
+
+                <div class="search-box">
+                    <input type="text" v-model="searchText" placeholder="Search by subject, location, price or spaces...">
+                </div>
                 
                 <div class="sort-container">
                     <h3>Sort Lessons By:</h3>
@@ -44,6 +48,7 @@
                 </div>
 
                 <p v-if="lessons.length === 0">Loading lessons...</p>
+                <p v-if="searchResults !== null && searchResults.length === 0">No lessons match your search.</p>
 
                 <div class="lessons-list">
                     <div v-for="lesson in sortedLessons" :key="lesson._id" class="lesson-card">
@@ -185,10 +190,29 @@
                     guardianConsent: false
                 },
                 lessons: [],
-                cart: []
+                cart: [],
+                searchText: '',
+                searchResults: null
             },
 
             watch: {
+                searchText(value) {
+                    const text = value.trim();
+
+                    if (text === '') {
+                        this.searchResults = null;
+                        return;
+                    }
+
+                    fetch(this.apiUrl + '/search?q=' + encodeURIComponent(text))
+                        .then(response => response.json())
+                        .then(json => {
+                            if (text === this.searchText.trim()) {
+                                this.searchResults = json.map(result => this.getLessonById(result._id));
+                            }
+                        })
+                        .catch(error => console.log('Error searching lessons:', error));
+                },
                 'order.firstName'(val) {
                     this.order.firstName = val.replace(/[^a-zA-Z\s]/g, '');
                 },
@@ -335,7 +359,7 @@
                     return (this.order.firstName + ' ' + this.order.lastName).trim();
                 },
                 sortedLessons() {
-                    let lessonsArray = this.lessons.slice(0);
+                    let lessonsArray = this.searchResults !== null ? this.searchResults.slice(0) : this.lessons.slice(0);
                     let attribute = this.sortAttribute;
                     let order = this.sortOrder;
 
