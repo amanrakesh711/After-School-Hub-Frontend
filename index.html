@@ -257,6 +257,7 @@
                     })
                         .then(response => response.json())
                         .then(json => {
+                            this.updateSpaces(orderLessons);
                             console.log('Order saved:', json);
                             alert('Order Submitted Successfully!');
                             this.resetOrder();
@@ -277,6 +278,23 @@
                     this.order.guardianName = '';
                     this.order.guardianPhone = '';
                     this.order.guardianConsent = false;
+                },
+                updateSpaces(orderLessons) {
+                    for (const item of orderLessons) {
+                        const lesson = this.getLessonById(item.lessonID);
+                        const newSpace = lesson.space - item.spaces;
+
+                        fetch(this.apiUrl + '/lessons/' + item.lessonID, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ space: newSpace })
+                        })
+                        .then(response => response.json())
+                        .then(json => console.log(json.msg))
+                        .catch(error => console.log('Error updating lesson:', error));
+
+                        lesson.space = newSpace;
+                    }
                 },
                 canAddToCart(lesson) {
                     return lesson.space > this.cartCount(lesson._id);
