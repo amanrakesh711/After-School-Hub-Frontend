@@ -104,6 +104,31 @@ body {
     box-sizing: border-box;
 }
 
+.teacher-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.teacher-box label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #444444;
+    white-space: nowrap;
+}
+
+.teacher-box select {
+    padding: 10px 12px;
+    font-size: 14px;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    background-color: #ffffff;
+    cursor: pointer;
+    width: auto;
+    min-width: 250px;
+}
+
 /* --- SORTING CONTROLS BAR --- */
 .sort-container {
     background-color: #ffffff;

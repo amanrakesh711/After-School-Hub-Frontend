@@ -33,6 +33,17 @@
                 <div class="search-box">
                     <input type="text" v-model="searchText" placeholder="Search by subject, location, price or spaces...">
                 </div>
+
+
+                <div class="teacher-box">
+                    <label for="teacher">Filter by teacher:</label>
+                    <select id="teacher" v-model="selectedTeacher">
+                        <option value="">All teachers</option>
+                        <option v-for="teacher in teachers" :key="teacher._id" :value="teacher._id">
+                            {{ teacher.firstName }} {{ teacher.lastName }}
+                        </option>
+                    </select>
+                </div>
                 
                 <div class="sort-container">
                     <h3>Sort Lessons By:</h3>
@@ -192,7 +203,10 @@
                 lessons: [],
                 cart: [],
                 searchText: '',
-                searchResults: null
+                searchResults: null,
+                teachers: [],
+                selectedTeacher: '',
+                teacherResults: null
             },
 
             watch: {
@@ -204,6 +218,8 @@
                         return;
                     }
 
+                    this.selectedTeacher = '';
+
                     fetch(this.apiUrl + '/search?q=' + encodeURIComponent(text))
                         .then(response => response.json())
                         .then(json => {
@@ -212,6 +228,23 @@
                             }
                         })
                         .catch(error => console.log('Error searching lessons:', error));
+                },
+                selectedTeacher(teacherId) {
+                    if (teacherId === '') {
+                        this.teacherResults = null;
+                        return;
+                    }
+
+                    this.searchText = '';
+
+                    fetch(this.apiUrl + '/teachers/' + teacherId + '/lessons')
+                        .then(response => response.json())
+                        .then(json => {
+                            if (teacherId === this.selectedTeacher) {
+                                this.teacherResults = json.map(result => this.getLessonById(result._id));
+                            }
+                        })
+                        .catch(error => console.log('Error loading teacher lessons:', error));
                 },
                 'order.firstName'(val) {
                     this.order.firstName = val.replace(/[^a-zA-Z\s]/g, '');
@@ -359,7 +392,16 @@
                     return (this.order.firstName + ' ' + this.order.lastName).trim();
                 },
                 sortedLessons() {
-                    let lessonsArray = this.searchResults !== null ? this.searchResults.slice(0) : this.lessons.slice(0);
+                    let lessonsArray;
+
+                    if (this.teacherResults !== null) {
+                        lessonsArray = this.teacherResults.slice(0);
+                    } else if (this.searchResults !== null) {
+                        lessonsArray = this.searchResults.slice(0);
+                    } else {
+                        lessonsArray = this.lessons.slice(0);
+                    }
+                    
                     let attribute = this.sortAttribute;
                     let order = this.sortOrder;
 
@@ -389,6 +431,13 @@
                     .catch(error => {
                         console.log('Error loading lessons:', error);
                     });
+                
+                fetch(this.apiUrl + '/teachers')
+                    .then(response => response.json())
+                    .then(json => {
+                        this.teachers = json;
+                    })
+                    .catch(error => console.log('Error loading teachers:', error));
             }
         });
     </script>
