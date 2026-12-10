@@ -12,6 +12,21 @@ body {
     margin: 0 auto;
 }
 
+input[type="text"], input[type="email"], select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+input[type="text"]:focus, input[type="email"]:focus, select:focus {
+    border-color: #f39c12;
+}
+
 .header {
     display: flex;
     justify-content: space-between;
@@ -90,66 +105,99 @@ body {
     font-weight: 700;
 }
 
-/* --- SEARCH BOX --- */
+/* --- SEARCH, TEACHER AND SORT PANEL --- */
+.controls-panel {
+    background-color: #ffffff;
+    border: 1px solid #eaeaea;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    padding: 20px 24px;
+    margin-bottom: 25px;
+}
+
 .search-box {
-    margin-bottom: 20px;
+    position: relative;
+    margin-bottom: 18px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999999;
 }
 
 .search-box input {
-    width: 100%;
-    padding: 12px 15px;
+    padding: 12px 15px 12px 42px;
     font-size: 15px;
-    border: 1px solid #dddddd;
     border-radius: 8px;
-    box-sizing: border-box;
 }
 
-.teacher-box {
+.controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.control-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #888888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.control-group select {
+    width: auto;
+    min-width: 220px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background-color: #ffffff;
+    cursor: pointer;
+}
+
+.option-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.option-group label {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 20px;
-}
-
-.teacher-box label {
-    font-size: 14px;
-    font-weight: 600;
-    color: #444444;
-    white-space: nowrap;
-}
-
-.teacher-box select {
-    padding: 10px 12px;
-    font-size: 14px;
+    gap: 6px;
+    padding: 8px 14px;
     border: 1px solid #dddddd;
-    border-radius: 8px;
-    background-color: #ffffff;
-    cursor: pointer;
-    width: auto;
-    min-width: 250px;
-}
-
-/* --- SORTING CONTROLS BAR --- */
-.sort-container {
-    background-color: #ffffff;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
-    margin-bottom: 25px;
-    border: 1px solid #eaeaea;
-}
-
-.sort-container h3 {
-    margin-top: 0;
-    margin-bottom: 12px;
-    font-size: 16px;
-    color: #444444;
-}
-
-.sort-container label {
-    margin-right: 20px;
+    border-radius: 20px;
     font-size: 14px;
     cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.option-group label:hover {
+    border-color: #f39c12;
+}
+
+.option-group label:has(input:checked) {
+    background-color: #fef5e7;
+    border-color: #f39c12;
+    color: #d68910;
+    font-weight: 600;
+}
+
+.option-group input {
+    accent-color: #f39c12;
+    margin: 0;
 }
 
 .lessons-list {
@@ -228,7 +276,7 @@ body {
 .stock-low { color: #e67e22; }
 .stock-ok { color: #27ae60; }
 
-.checkout-container, .cart-container {
+.checkout-container {
     background-color: #ffffff;
     padding: 30px;
     border-radius: 8px;
@@ -253,21 +301,6 @@ body {
     font-weight: 600;
     margin-bottom: 6px;
     font-size: 14px;
-}
-
-input[type="text"], input[type="email"], select {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #cccccc;
-    border-radius: 6px;
-    font-size: 14px;
-    box-sizing: border-box;
-    outline: none;
-    transition: border-color 0.2s ease;
-}
-
-input[type="text"]:focus, input[type="email"]:focus, select:focus {
-    border-color: #f39c12;
 }
 
 .consent-box {
@@ -322,4 +355,28 @@ input[type="text"]:focus, input[type="email"]:focus, select:focus {
     font-size: 13px;
     border-radius: 6px;
     cursor: pointer;
+}
+
+
+.place-order-button {
+    margin-top: 15px;
+    background-color: #f39c12;
+    color: #ffffff;
+    border: none;
+    padding: 12px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.place-order-button:hover {
+    background-color: #d68910;
+}
+
+.place-order-button:disabled {
+    background-color: #e0e0e0;
+    color: #999999;
+    cursor: not-allowed;
 }
