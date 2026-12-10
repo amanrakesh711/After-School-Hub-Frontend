@@ -1,3 +1,4 @@
+/* --- PAGE LAYOUT --- */
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background-color: #fafafa;
@@ -12,6 +13,7 @@ body {
     margin: 0 auto;
 }
 
+/* --- SHARED FORM INPUT STYLES --- */
 input[type="text"], input[type="email"], select {
     width: 100%;
     padding: 10px;
@@ -27,6 +29,7 @@ input[type="text"]:focus, input[type="email"]:focus, select:focus {
     border-color: #f39c12;
 }
 
+/* --- HEADER AND CHECKOUT BUTTON --- */
 .header {
     display: flex;
     justify-content: space-between;
@@ -200,6 +203,7 @@ input[type="text"]:focus, input[type="email"]:focus, select:focus {
     margin: 0;
 }
 
+/* --- LESSON CARDS --- */
 .lessons-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -264,6 +268,7 @@ input[type="text"]:focus, input[type="email"]:focus, select:focus {
     cursor: not-allowed;
 }
 
+/* --- AVAILABILITY LABELS --- */
 .stock-availability {
     display: inline-block;
     font-size: 12px;
@@ -276,6 +281,7 @@ input[type="text"]:focus, input[type="email"]:focus, select:focus {
 .stock-low { color: #e67e22; }
 .stock-ok { color: #27ae60; }
 
+/* --- CART AND CHECKOUT PAGE --- */
 .checkout-container {
     background-color: #ffffff;
     padding: 30px;
@@ -292,6 +298,7 @@ input[type="text"]:focus, input[type="email"]:focus, select:focus {
     border-bottom: 1px dashed #eaeaea;
 }
 
+/* --- CHECKOUT FORM --- */
 .form-group {
     margin-bottom: 15px;
 }
@@ -303,6 +310,7 @@ input[type="text"]:focus, input[type="email"]:focus, select:focus {
     font-size: 14px;
 }
 
+/* --- GUARDIAN DETAILS BOX --- */
 .consent-box {
     background-color: #fdfefe;
     border: 1px solid #fce8cc;
@@ -312,12 +320,14 @@ input[type="text"]:focus, input[type="email"]:focus, select:focus {
     margin: 20px 0;
 }
 
+/* --- VALIDATION ERROR MESSAGE --- */
 .error-message {
     color: #e74c3c;
     font-size: 13px;
     margin: 6px 0 0 0;
 }
 
+/* --- CART ITEM DETAILS --- */
 .cart-details {
     display: flex;
     align-items: flex-start;
@@ -357,7 +367,7 @@ input[type="text"]:focus, input[type="email"]:focus, select:focus {
     cursor: pointer;
 }
 
-
+/* --- PLACE ORDER BUTTON --- */
 .place-order-button {
     margin-top: 15px;
     background-color: #f39c12;

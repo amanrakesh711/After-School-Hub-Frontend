@@ -5,13 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>After School Hub</title>
 
+    <!-- External Libraries (Vue.js and Font Awesome Icons)-->
     <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+    <!--Stylesheet-->
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
     <div id="app">
+        <!-- Header: logo, sitename and checkout button -->
         <header class="header">
             <div class="header-area">
                 <i class="fa-solid fa-graduation-cap logo"></i>
@@ -21,23 +24,29 @@
                 </div>
             </div>
             
+            <!-- Cart button is disabled when empty -->
             <button v-on:click="showCheckout" v-bind:disabled="cartItemCount === 0" class="cart-button">
                 <span class="fas fa-cart-plus"></span>
                 Checkout 
+                <!-- Shows the number of items in the cart -->
                 <span class="cart-count" v-if="cartItemCount > 0">{{ cartItemCount }}</span>
             </button>
         </header>
 
         <main>
+            <!-- LESSONS PAGE -->
             <div v-if="showProduct">
 
+                <!-- Search box, teacher filter and sorting options -->
                 <div class="controls-panel">
+                    <!-- Results come from the /search route -->
                     <div class="search-box">
                         <i class="fa-solid fa-magnifying-glass search-icon"></i>
                         <input type="text" v-model="searchText" placeholder="Search by subject, location, price or spaces...">
                     </div>
 
                     <div class="controls-row">
+                        <!-- Teacher dropdown: filled from the /teachers route -->
                         <div class="control-group">
                             <label for="teacher" class="control-title">Teacher</label>
                             <select id="teacher" v-model="selectedTeacher">
@@ -47,7 +56,8 @@
                                 </option>
                             </select>
                         </div>
-
+                        
+                        <!-- Sort by attribute -->
                         <div class="control-group">
                             <span class="control-title">Sort by</span>
                             <div class="option-group">
@@ -57,7 +67,8 @@
                                 <label><input type="radio" value="space" v-model="sortAttribute"> Availability</label>
                             </div>
                         </div>
-
+                        
+                        <!-- Sort direction (ascending or descending) -->
                         <div class="control-group">
                             <span class="control-title">Order</span>
                             <div class="option-group">
@@ -68,9 +79,11 @@
                     </div>
                 </div>
 
+                <!-- Status message -->
                 <p v-if="lessons.length === 0">Loading lessons...</p>
                 <p v-if="searchResults !== null && searchResults.length === 0">No lessons match your search.</p>
 
+                <!-- Lesson cards -->
                 <div class="lessons-list">
                     <div v-for="lesson in sortedLessons" :key="lesson._id" class="lesson-card">
                         <div>
@@ -80,20 +93,26 @@
                             <p><strong>Instructor:</strong> {{ lesson.teacherFirstName }} {{ lesson.teacherLastName }}</p>
                             <p><strong>Location:</strong> {{ lesson.location }}</p>
                             <p><strong>Price:</strong> AED {{ lesson.price }}</p>
+                            <!-- Spaces after adding items to cart -->
                             <p><strong>Available Spaces:</strong> {{ lesson.space - cartCount(lesson._id) }}</p>
 
+                            <!-- Lesson availability -->
                             <div>
+                                <!-- Displays message if no spaces are left-->
                                 <span v-if="lesson.space === cartCount(lesson._id)" class="stock-availability stock-none">All Out!</span>
+                                <!-- Displays message if limited spaces are left -->
                                 <span v-else-if="lesson.space - cartCount(lesson._id) < 3" class="stock-availability stock-low">Only {{ lesson.space - cartCount(lesson._id) }} left!</span>
                                 <span v-else class="stock-availability stock-ok">Spaces Available</span>
                             </div>
-
+                            
+                            <!-- Star rating: filled stars for the rating, empty stars for the rest -->
                             <div style="margin-top: 6px;">
                                 <span v-for="n in lesson.rating"><i class="fa-solid fa-star" style="color: #f39c12; margin-right: 2px;"></i></span>
                                 <span v-for="n in 5 - lesson.rating"><i class="fa-regular fa-star" style="color: #f39c12; margin-right: 2px;"></i></span>
                             </div>
                         </div>
 
+                        <!-- Disables Add To Cart button when no spaces are left -->
                         <div style="margin-top: 15px;">
                             <button v-on:click="addToCart(lesson)" v-if="canAddToCart(lesson)" style="width: 100%;">
                                 Add To Cart
@@ -106,8 +125,11 @@
                 </div>
             </div>
 
+            <!-- CART AND CHECKOUT PAGE -->
             <div v-else class="checkout-container">
                 <h2>Shopping Cart</h2>
+
+                <!-- Cart items: they take one row per space added -->
                 <div v-if="cart.length > 0">
                     <div v-for="(id, index) in cart" :key="index" class="cart-item">
                         <div class="cart-details">
@@ -130,6 +152,7 @@
 
                 <hr style="border: 0; border-top: 1px solid #eaeaea; margin: 25px 0;">
 
+                <!-- Checkout form (name and phone number are required)-->
                 <h2>Checkout Form</h2>
                 <div class="form-group">
                     <label>First Name:</label>
@@ -149,6 +172,7 @@
                 <div class="form-group">
                     <label>Phone:</label>
                     <input type="text" v-model.trim="order.phone" placeholder="Numbers only"/>
+                    <!-- Displays error message when less than 10 digits are entered -->
                     <p v-if="order.phone !== '' && !isPhoneValid" class="error-message">Invalid phone number</p>
                 </div>
 
@@ -161,7 +185,8 @@
                         <option value="18+">18 years and above</option>
                     </select>
                 </div>
-
+                
+                <!-- Guardian details box: only displayed for age groups under 18 -->
                 <div v-if="isMinor" class="consent-box">
                     <h3 style="margin-top: 0; color: #d68910;">Parental / Guardian Details (optional)</h3>
                     <div class="form-group">
@@ -179,6 +204,7 @@
                     </div>
                 </div>
 
+                <!-- Order details summary -->
                 <h3 style="margin-top: 30px;">Order Information Summary</h3>
                 <p><strong>Name:</strong> {{ fullName }}</p>
                 <p><strong>Email:</strong> {{ order.email }}</p>
@@ -186,6 +212,7 @@
                 <p><strong>Age Category:</strong> {{ order.ageCategory }}</p>
                 <p v-if="isMinor"><strong>Guardian:</strong> {{ order.guardianName }} (Consent: {{ order.guardianConsent ? 'Approved' : 'Pending' }})</p>
 
+                <!-- Place order button: only enabled if the form is valid -->
                 <button v-on:click="submitForm" v-bind:disabled="!isFormValid" class="place-order-button">Place Order</button>
             </div>
         </main>
@@ -194,12 +221,16 @@
     <script type="text/javascript">
         let webstore = new Vue({
             el: '#app',
+
+            // DATA
             data: {
                 sitename: 'After School Hub',
+                // Base URL of the Express server on Render
                 apiUrl: 'https://m01033627-after-school-hub.onrender.com',
                 showProduct: true,
                 sortAttribute: 'topic',
                 sortOrder: 'asc',
+                // Checkout form fields
                 order: {
                     firstName: '',
                     lastName: '',
@@ -210,58 +241,77 @@
                     guardianPhone: '',
                     guardianConsent: false
                 },
+                // Lessons loaded from the server
                 lessons: [],
+                // Shopping cart: holds one lesson id for each space added
                 cart: [],
+                // Search: the text typed and the matching lessons from the server (null when not searching)
                 searchText: '',
                 searchResults: null,
+                // Teacher filter (null when showing all)
                 teachers: [],
                 selectedTeacher: '',
                 teacherResults: null
             },
 
+            // WATCHERS
             watch: {
+                // Runs on every change to the search box and sends the text to the /search route
                 searchText(value) {
                     const text = value.trim();
 
+                    // Empty search displays all lessons
                     if (text === '') {
                         this.searchResults = null;
                         return;
                     }
 
+                    // Only one filter at a time, so resets the teacher dropdown
                     this.selectedTeacher = '';
 
                     fetch(this.apiUrl + '/search?q=' + encodeURIComponent(text))
                         .then(response => response.json())
                         .then(json => {
+                            // Only use the results if the search text hasn't changed
                             if (text === this.searchText.trim()) {
+                                // Match each result to its lesson on the page
                                 this.searchResults = json.map(result => this.getLessonById(result._id));
                             }
                         })
                         .catch(error => console.log('Error searching lessons:', error));
                 },
+
+                // When a teacher is chosen, that teacher's lessons are loaded
                 selectedTeacher(teacherId) {
+                    // Show all lessons
                     if (teacherId === '') {
                         this.teacherResults = null;
                         return;
                     }
 
+                    // Only one filter at a time, so clear the search box
                     this.searchText = '';
 
                     fetch(this.apiUrl + '/teachers/' + teacherId + '/lessons')
                         .then(response => response.json())
                         .then(json => {
+                            // Ignore the reply if a different teacher has been selected since
                             if (teacherId === this.selectedTeacher) {
                                 this.teacherResults = json.map(result => this.getLessonById(result._id));
                             }
                         })
                         .catch(error => console.log('Error loading teacher lessons:', error));
                 },
+
+                // Input validations with regular expressions
+                // First and Last name: user can only enter a letter or a space
                 'order.firstName'(val) {
                     this.order.firstName = val.replace(/[^a-zA-Z\s]/g, '');
                 },
                 'order.lastName'(val) {
                     this.order.lastName = val.replace(/[^a-zA-Z\s]/g, '');
                 },
+                // Phone number: user can only enter digits
                 'order.phone'(val) {
                     this.order.phone = val.replace(/[^0-9]/g, '');
                 },
@@ -273,25 +323,35 @@
                 }
             },
 
+            // METHODS
             methods: {
+                // Add one lesson space to the cart
                 addToCart(lesson) {
                     if (this.canAddToCart(lesson)) {
                         this.cart.push(lesson._id);
                     }
                 },
+
+                // Removes one lesson space from the cart
                 removeFromCart(id) {
                     let index = this.cart.indexOf(id);
                     if (index > -1) {
                         this.cart.splice(index, 1);
                     }
+                    // Returns to lessons page when the cart is empty
                     if (this.cart.length === 0) {
                         this.showProduct = true;
                     }
                 },
+
+                // Switch between lessons page and cart page
                 showCheckout() {
                     this.showProduct = !this.showProduct;
                 },
+
+                // Saves the order with POST, then updates the lesson spaces with PUT
                 submitForm() {
+                    // Group the cart into one entry per lesson with its number of spaces
                     let orderLessons = [];
                     for (let i = 0; i < this.cart.length; i++) {
                         let id = this.cart[i];
@@ -303,6 +363,7 @@
                         }
                     }
 
+                    // Order document sent to the server
                     let newOrder = {
                         name: this.fullName,
                         phone: this.order.phone,
@@ -311,6 +372,7 @@
                         lessons: orderLessons
                     };
 
+                    // Guardian details are only included when they have been filled in
                     if (this.isMinor && this.order.guardianName !== '') {
                         newOrder.guardianName = this.order.guardianName;
                         newOrder.guardianPhone = this.order.guardianPhone;
@@ -323,12 +385,14 @@
                         body: JSON.stringify(newOrder)
                     })
                         .then(response => {
-                                if (!response.ok) {
-                                    throw new Error('Server returned ' + response.status);
-                                }
-                                return response.json();
-                            })
+                            // fetch does not reject on 400/500 errors, so check the status here
+                            if (!response.ok) {
+                                throw new Error('Server returned ' + response.status);
+                            }
+                            return response.json();
+                        })
                         .then(json => {
+                            // Order saved: update spaces, confirm, then reset
                             this.updateSpaces(orderLessons);
                             console.log('Order saved:', json);
                             alert('Order Submitted Successfully!');
@@ -339,6 +403,8 @@
                             alert('Sorry, the order could not be saved. Please try again.');
                         });
                 },
+
+                // Empty the cart, clear the form and return to the lessons page
                 resetOrder() {
                     this.cart = [];
                     this.showProduct = true;
@@ -351,6 +417,8 @@
                     this.order.guardianPhone = '';
                     this.order.guardianConsent = false;
                 },
+
+                // Send the new number of spaces for each ordered lesson with PUT
                 updateSpaces(orderLessons) {
                     for (const item of orderLessons) {
                         const lesson = this.getLessonById(item.lessonID);
@@ -368,9 +436,13 @@
                         lesson.space = newSpace;
                     }
                 },
+
+                // True if the lesson still has spaces that are not already in the cart
                 canAddToCart(lesson) {
                     return lesson.space > this.cartCount(lesson._id);
                 },
+
+                // Number of times a lesson appears in the cart
                 cartCount(id) {
                     let count = 0;
                     for (let i = 0; i < this.cart.length; i++) {
@@ -380,35 +452,50 @@
                     }
                     return count;
                 },
+
+                // Find a lesson using its MongoDB _id
                 getLessonById(id) {
                     return this.lessons.find(lesson => lesson._id === id);
                 }
             },
 
+            // COMPUTED PROPERTIES
             computed: {
+                // Number of items in the cart
                 cartItemCount() {
                     return this.cart.length;
                 },
+
+                // Phone numbers must have minimum 10 digits
                 isPhoneValid() {
                     return this.order.phone.length >= 10;
                 },
                 isGuardianPhoneValid() {
                     return this.order.guardianPhone.length >= 10;
                 },
+
+                // True for age groups under 18
                 isMinor() {
                     return this.order.ageCategory === '10-14' || this.order.ageCategory === '15-17';
                 },
+
+                // Place order button is enabled if the name and phone number are valid
                 isFormValid() {
                     return this.order.firstName !== '' &&
                            this.order.lastName !== '' &&
                            this.isPhoneValid;
                 },
+
+                // First and last name are combined and saved as the order's name
                 fullName() {
                     return (this.order.firstName + ' ' + this.order.lastName).trim();
                 },
+
+                // Chooses which lessons to show, then sort them
                 sortedLessons() {
                     let lessonsArray;
 
+                     // Teacher filter first, then search results, otherwise all lessons
                     if (this.teacherResults !== null) {
                         lessonsArray = this.teacherResults.slice(0);
                     } else if (this.searchResults !== null) {
@@ -424,6 +511,7 @@
                         let aVal = a[attribute];
                         let bVal = b[attribute];
 
+                        // Compare text in lowercase so capital letters do not affect the order
                         if (typeof aVal === 'string') {
                             aVal = aVal.toLowerCase();
                             bVal = bVal.toLowerCase();
@@ -436,7 +524,7 @@
                 }
             },
 
-            // load the lessons from the server when the app starts
+            // Load the lessons and teachers details from the server when the app starts
             created: function () {
                 fetch(this.apiUrl + '/lessons')
                     .then(response => response.json())
